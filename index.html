@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Şifre Kırıcı: Gizemli Sembol 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--cyan:#00f5ff;--pink:#ff2d78;--yellow:#ffe600;--green:#00ff88;--red:#ff4444;--bg:#050d1a;--cell:60px;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);font-family:'Share Tech Mono',monospace;color:var(--cyan);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 20px;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .wrapper{position:relative;z-index:1;width:100%;max-width:1100px;}
+  .header{text-align:center;margin-bottom:10px;}
+  .title{font-family:'Orbitron',sans-serif;font-size:clamp(1.2rem,3.5vw,2rem);font-weight:900;color:var(--cyan);text-shadow:0 0 20px var(--cyan),0 0 60px rgba(0,245,255,0.4);letter-spacing:4px;animation:flicker 4s infinite;}
+  @keyframes flicker{0%,95%,100%{opacity:1}96%{opacity:.85}97%{opacity:1}98%{opacity:.7}99%{opacity:1}}
+  .subtitle{font-size:.78rem;letter-spacing:3px;color:rgba(0,245,255,0.6);margin-top:6px;}
+  .divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);margin:12px 0;opacity:.5;}
+  .section-label{font-size:.72rem;letter-spacing:5px;color:rgba(0,245,255,0.4);margin:10px 0 8px;}
+  .main-layout{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+  .left-panel{flex:1;min-width:280px;}
+  .steps{background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.12);border-radius:4px;padding:14px 18px;margin-bottom:8px;}
+  .steps h3{font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:4px;color:var(--cyan);margin-bottom:10px;opacity:.8;}
+  .step-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+  .step-list li{font-size:.75rem;color:rgba(0,245,255,0.75);display:flex;gap:8px;line-height:1.5;}
+  .step-num{color:var(--pink);font-weight:bold;min-width:20px;font-family:'Orbitron',sans-serif;font-size:.68rem;flex-shrink:0;}
+  .step-num.ret{color:var(--cyan);opacity:.5;}
+  .bold{color:#fff;font-weight:bold;}
+  .dir{color:var(--yellow);}
+  .ret-note{color:rgba(0,245,255,0.4);font-style:italic;}
+  .connect-box{background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.12);border-radius:4px;padding:12px 18px;margin-bottom:10px;}
+  .connect-box h3{font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:4px;color:var(--cyan);margin-bottom:8px;opacity:.8;}
+  .connect-list{list-style:none;display:flex;flex-direction:column;gap:5px;}
+  .connect-list li{font-size:.75rem;display:flex;align-items:center;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .color-box{background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.12);border-radius:4px;padding:12px 18px;margin-bottom:8px;display:none;}
+  .color-box.visible{display:block;}
+  .color-box h3{font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:4px;color:var(--cyan);margin-bottom:10px;opacity:.8;}
+  .color-options{display:flex;gap:10px;flex-wrap:wrap;}
+  .color-opt{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+  .color-opt:hover{transform:scale(1.15);}
+  .color-opt.selected{border-color:#fff;box-shadow:0 0 10px;transform:scale(1.15);}
+  .right-panel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;}
+  .mode-tabs{display:flex;margin-bottom:10px;}
+  .mode-tab{font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:2px;padding:7px 18px;border:1px solid rgba(0,245,255,0.3);background:transparent;color:rgba(0,245,255,0.4);cursor:pointer;transition:all .2s;}
+  .mode-tab:first-child{border-radius:3px 0 0 3px;}
+  .mode-tab:last-child{border-radius:0 3px 3px 0;border-left:none;}
+  .mode-tab.active{background:rgba(0,245,255,0.12);color:var(--cyan);border-color:var(--cyan);}
+  .grid-outer{position:relative;padding:26px 0 0 32px;}
+  .col-labels{position:absolute;top:2px;left:32px;display:flex;}
+  .col-label{width:var(--cell);text-align:center;font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--cyan);opacity:.7;}
+  .row-labels{position:absolute;top:26px;left:0;display:flex;flex-direction:column;}
+  .row-label{height:var(--cell);width:32px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--cyan);opacity:.7;}
+  .grid-stack{position:relative;width:420px;height:300px;}
+  .grid-table{border-collapse:collapse;background:rgba(0,20,40,0.8);border:2px solid rgba(0,245,255,0.4);width:100%;height:100%;}
+  .grid-table td{width:60px;height:60px;border:1px solid rgba(0,245,255,0.15);text-align:center;vertical-align:middle;padding:0;}
+  .grid-table td.start-cell{font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--cyan);text-shadow:0 0 8px var(--cyan);}
+  .cell-input{width:100%;height:100%;background:transparent;border:none;outline:none;text-align:center;font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:bold;color:var(--cyan);cursor:text;caret-color:var(--cyan);transition:background .15s,color .15s;}
+  .cell-input:focus{background:rgba(0,245,255,0.08);box-shadow:inset 0 0 14px rgba(0,245,255,0.18);}
+  .cell-input.correct{color:var(--green)!important;text-shadow:0 0 10px var(--green);background:rgba(0,255,136,0.08)!important;}
+  .cell-input.wrong{color:var(--red)!important;text-shadow:0 0 10px var(--red);background:rgba(255,68,68,0.08)!important;animation:shake .3s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  #drawCanvas{position:absolute;top:0;left:0;width:420px;height:300px;pointer-events:none;cursor:crosshair;z-index:3;}
+  #drawCanvas.active{pointer-events:all;}
+  .entry-box{width:420px;margin-top:10px;background:rgba(0,20,40,0.7);border:1px solid rgba(0,245,255,0.2);border-radius:4px;padding:10px 14px;}
+  .entry-box-label{font-family:'Orbitron',sans-serif;font-size:.6rem;letter-spacing:4px;color:rgba(0,245,255,0.4);margin-bottom:8px;}
+  .entry-slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .entry-slot{width:36px;height:36px;border:1px solid rgba(0,245,255,0.25);border-radius:3px;background:rgba(0,245,255,0.04);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:bold;color:rgba(0,245,255,0.2);transition:all .2s;position:relative;}
+  .entry-slot.filled{color:var(--cyan);border-color:rgba(0,245,255,0.5);background:rgba(0,245,255,0.08);box-shadow:0 0 8px rgba(0,245,255,0.15);}
+  .entry-slot.filled.correct-slot{color:var(--green);border-color:rgba(0,255,136,0.5);background:rgba(0,255,136,0.08);box-shadow:0 0 8px rgba(0,255,136,0.2);}
+  .entry-slot.ret-slot{border-style:dashed;}
+  .entry-slot-key{position:absolute;bottom:1px;right:3px;font-size:.45rem;color:rgba(0,245,255,0.3);font-family:'Share Tech Mono',monospace;opacity:0;transition:opacity .3s;}
+  .entry-slot.filled .entry-slot-key{opacity:1;color:rgba(0,245,255,0.5);}
+  .entry-slot.filled.correct-slot .entry-slot-key{color:rgba(0,255,136,0.5);}
+  .ret-badge{position:absolute;top:1px;left:3px;font-size:.4rem;color:rgba(0,245,255,0.4);opacity:0;transition:opacity .3s;}
+  .entry-slot.filled .ret-badge{opacity:1;}
+  .btn-row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:2px;padding:7px 16px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);cursor:pointer;border-radius:3px;transition:all .2s;}
+  .btn:hover{background:rgba(0,245,255,0.1);box-shadow:0 0 12px rgba(0,245,255,0.3);}
+  .btn.check-btn{border-color:var(--yellow);color:var(--yellow);}
+  .btn.check-btn:hover{background:rgba(255,230,0,0.1);}
+  .btn.reset-btn{border-color:var(--pink);color:var(--pink);}
+  .btn.reset-btn:hover{background:rgba(255,45,120,0.1);}
+  .btn.undo-btn{border-color:rgba(0,245,255,0.5);color:rgba(0,245,255,0.7);}
+  .score-msg{text-align:center;font-family:'Orbitron',sans-serif;font-size:.7rem;letter-spacing:2px;min-height:22px;margin-top:8px;}
+  .score-msg.success{color:var(--green);text-shadow:0 0 10px var(--green);}
+  .score-msg.partial{color:var(--yellow);}
+  .score-msg.fail{color:var(--red);}
+  .hint{text-align:center;font-size:.65rem;color:rgba(0,245,255,0.35);margin-top:6px;letter-spacing:1px;min-height:18px;}
+  .footer-row{display:flex;align-items:center;gap:12px;margin-top:14px;justify-content:center;}
+  .answer-label{font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:3px;color:rgba(0,245,255,0.6);}
+  .answer-blank{flex:1;max-width:260px;height:2px;background:linear-gradient(90deg,var(--cyan),rgba(0,245,255,0.2));}
+  .copyright-wrap{display:flex;justify-content:center;margin-top:14px;}
+  .copyright{display:inline-flex;align-items:center;gap:8px;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.18);border-radius:4px;padding:6px 14px;font-size:.68rem;color:rgba(0,245,255,0.5);font-style:italic;letter-spacing:2px;transition:all .2s;cursor:default;}
+  .copyright:hover{background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.45);color:rgba(0,245,255,0.85);box-shadow:0 0 14px rgba(0,245,255,0.18);}
+  .copyright .tm{font-style:normal;font-family:'Orbitron',sans-serif;font-size:.5rem;color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;padding:1px 4px;letter-spacing:1px;opacity:.75;}
+  .scanline{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(0,245,255,0.15),transparent);animation:scan 6s linear infinite;pointer-events:none;z-index:999;}
+  @keyframes scan{0%{top:-3px}100%{top:100vh}}
+  @media(max-width:750px){.main-layout{flex-direction:column;align-items:center;}}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+<div class="wrapper">
+  <div class="header">
+    <div class="title">ŞİFRE KIRICI: GİZEMLİ SEMBOL 1</div>
+    <div class="subtitle">// MATEMATİK DEDEKTİFLERİ İŞ BAŞINA //</div>
+  </div>
+  <div class="divider"></div>
+  <div class="main-layout">
+
+    <div class="left-panel">
+      <div class="section-label">[ 1. AŞAMA: SAYILARI YERLEŞTİR ]</div>
+      <div class="steps">
+        <h3>▸ ADIMLAR</h3>
+        <ol class="step-list">
+          <li><span class="step-num">01</span><span>Başlangıçtan <span class="bold">(A1)</span> <span class="bold">2</span> birim <span class="dir">doğuya</span> git; oraya <span class="bold">3</span> yaz.</span></li>
+          <li><span class="step-num">02</span><span><span class="bold">3</span>'ten <span class="bold">4</span> birim <span class="dir">güneye</span> ve <span class="bold">3</span> birim <span class="dir">doğuya</span> git; oraya <span class="bold">(.)</span> koy.</span></li>
+          <li><span class="step-num">03</span><span>Noktadan <span class="bold">3</span> birim <span class="dir">kuzeye</span> ve <span class="bold">5</span> birim <span class="dir">batıya</span> git; oraya <span class="bold">1</span> yaz.</span></li>
+          <li><span class="step-num">04</span><span><span class="bold">1</span>'den <span class="bold">6</span> birim <span class="dir">doğuya</span> git; oraya <span class="bold">4</span> yaz.</span></li>
+          <li><span class="step-num ret">05</span><span class="ret-note">↩ <span class="bold">4</span>'ten <span class="bold">6</span> birim <span class="dir">batıya</span> git; zaten yazdığın <span class="bold">1</span>'in üzerindesin.</span></li>
+          <li><span class="step-num">06</span><span><span class="bold">1</span>'den <span class="bold">4</span> birim <span class="dir">doğuya</span> ve <span class="bold">1</span> birim <span class="dir">kuzeye</span> git; oraya <span class="bold">5</span> yaz.</span></li>
+          <li><span class="step-num">07</span><span><span class="bold">5</span>'ten <span class="bold">4</span> birim <span class="dir">güneye</span> ve <span class="bold">3</span> birim <span class="dir">batıya</span> git; oraya <span class="bold">9</span> yaz.</span></li>
+          <li><span class="step-num">08</span><span><span class="bold">9</span>'dan <span class="bold">2</span> birim <span class="dir">kuzeye</span> ve <span class="bold">3</span> birim <span class="dir">doğuya</span> git; oraya <span class="bold">2</span> yaz.</span></li>
+          <li><span class="step-num">09</span><span><span class="bold">2</span>'den <span class="bold">2</span> birim <span class="dir">batıya</span> git; oraya <span class="bold">6</span> yaz.</span></li>
+        </ol>
+      </div>
+      <div class="section-label">[ 2. AŞAMA: ŞİFREYİ BİRLEŞTİR ]</div>
+      <div class="connect-box">
+        <h3>▸ BAĞLANTI SIRALARI</h3>
+        <ul class="connect-list">
+          <li><span class="dot" style="background:var(--yellow);box-shadow:0 0 6px var(--yellow)"></span><span style="color:var(--yellow)">1 → 3 → 5 → 4</span><span style="color:rgba(0,245,255,0.5);font-size:.7rem;margin-left:8px">üstten bir yayla birleştir</span></li>
+          <li><span class="dot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></span><span style="color:var(--green)">3 → 6 → 9</span><span style="color:rgba(0,245,255,0.5);font-size:.7rem;margin-left:8px">aşağı doğru bir yayla birleştir</span></li>
+          <li><span class="dot" style="background:var(--pink);box-shadow:0 0 6px var(--pink)"></span><span style="color:var(--pink)">5 → 2 → (.)</span><span style="color:rgba(0,245,255,0.5);font-size:.7rem;margin-left:8px">aşağı doğru bir yayla birleştir</span></li>
+        </ul>
+      </div>
+      <div class="color-box" id="colorBox">
+        <h3>▸ ÇİZGİ RENGİ</h3>
+        <div class="color-options">
+          <div class="color-opt selected" style="background:#ffe600" data-color="#ffe600" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#00ff88" data-color="#00ff88" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#ff2d78" data-color="#ff2d78" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#00f5ff" data-color="#00f5ff" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#ffffff" data-color="#ffffff" onclick="selectColor(this)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="section-label">[ KOORDİNAT TABLOSU ]</div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabInput" onclick="setMode('input')">✎ SAYI GİR</button>
+        <button class="mode-tab" id="tabDraw" onclick="setMode('draw')">✦ ÇİZ</button>
+      </div>
+      <!--
+        Izgara: sütun 1-7 = col 0-6, satır A-E = row 0-4 (A=üst)
+        S = A1 = col0, row0
+
+        3  = A3  = col2, row0
+        .  = E6  = col5, row4
+        1  = B1  = col0, row1
+        4  = B7  = col6, row1
+        5  = A5  = col4, row0
+        9  = E2  = col1, row4
+        2  = C5  = col4, row2
+        6  = C3  = col2, row2
+      -->
+      <div class="grid-outer">
+        <div class="col-labels">
+          <div class="col-label">1</div><div class="col-label">2</div><div class="col-label">3</div>
+          <div class="col-label">4</div><div class="col-label">5</div><div class="col-label">6</div>
+          <div class="col-label">7</div>
+        </div>
+        <div class="row-labels">
+          <div class="row-label">A</div><div class="row-label">B</div><div class="row-label">C</div>
+          <div class="row-label">D</div><div class="row-label">E</div>
+        </div>
+        <div class="grid-stack">
+          <table class="grid-table"><tbody id="gridBody"></tbody></table>
+          <canvas id="drawCanvas" width="420" height="300"></canvas>
+        </div>
+      </div>
+
+      <div class="entry-box" id="entryBox">
+        <div class="entry-box-label">▸ GİRİLEN SAYILAR</div>
+        <div class="entry-slots" id="entrySlots"></div>
+      </div>
+
+      <div class="btn-row" id="inputBtns">
+        <button class="btn check-btn" onclick="checkAnswers()">▸ KONTROL ET</button>
+        <button class="btn reset-btn" onclick="resetGrid()">▸ TEMİZLE</button>
+      </div>
+      <div class="btn-row" id="drawBtns" style="display:none">
+        <button class="btn undo-btn" onclick="undoLast()">↩ GERİ AL</button>
+        <button class="btn reset-btn" onclick="resetCanvas()">✕ TEMİZLE</button>
+      </div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <div class="hint" id="hintMsg">Hücreye tıkla ve sayıyı yaz.</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="footer-row">
+    <span class="answer-label">BU GİZEMLİ SEMBOL NEDİR?</span>
+    <div class="answer-blank"></div>
+  </div>
+  <div class="copyright-wrap">
+    <div class="copyright"><span class="tm">TM</span> Müfit ŞAN tarafından tasarlanmıştır.</div>
+  </div>
+</div>
+
+<script>
+  /*
+    Izgara: sütun 1-7 = col 0-6, satır A-E = row 0-4 (A=üst)
+    S = A1 = col0, row0
+
+    Adım1: A1(0,0) → 2D → A3 = col2,row0 → 3
+    Adım2: A3(2,0) → 4S+3D → E6 = col5,row4 → .
+    Adım3: E6(5,4) → 3K+5B → B1 = col0,row1 → 1
+    Adım4: B1(0,1) → 6D → B7 = col6,row1 → 4
+    Adım5: (geri B1)
+    Adım6: B1(0,1) → 4D+1K → A5 = col4,row0 → 5
+    Adım7: A5(4,0) → 4S+3B → E2 = col1,row4 → 9
+    Adım8: E2(1,4) → 2K+3D → C5 = col4,row2 → 2
+    Adım9: C5(4,2) → 2B → C3 = col2,row2 → 6
+  */
+  const answers = {
+    '2-0': '3',   // A3
+    '5-4': '.',   // E6
+    '0-1': '1',   // B1
+    '6-1': '4',   // B7
+    '4-0': '5',   // A5
+    '1-4': '9',   // E2
+    '4-2': '2',   // C5
+    '2-2': '6',   // C3
+  };
+
+  const entrySlotDefs = [
+    {gridKey:'2-0', label:'A3', isReturn:false},
+    {gridKey:'5-4', label:'E6', isReturn:false},
+    {gridKey:'0-1', label:'B1', isReturn:false},
+    {gridKey:'6-1', label:'B7', isReturn:false},
+    {gridKey:'0-1', label:'B1', isReturn:true },
+    {gridKey:'4-0', label:'A5', isReturn:false},
+    {gridKey:'1-4', label:'E2', isReturn:false},
+    {gridKey:'4-2', label:'C5', isReturn:false},
+    {gridKey:'2-2', label:'C3', isReturn:false},
+  ];
+
+  const CELL=60, SNAP=26;
+  const nodePositions = {
+    '2-0':{x:2*CELL+CELL/2, y:0*CELL+CELL/2}, // A3=3
+    '5-4':{x:5*CELL+CELL/2, y:4*CELL+CELL/2}, // E6=.
+    '0-1':{x:0*CELL+CELL/2, y:1*CELL+CELL/2}, // B1=1
+    '6-1':{x:6*CELL+CELL/2, y:1*CELL+CELL/2}, // B7=4
+    '4-0':{x:4*CELL+CELL/2, y:0*CELL+CELL/2}, // A5=5
+    '1-4':{x:1*CELL+CELL/2, y:4*CELL+CELL/2}, // E2=9
+    '4-2':{x:4*CELL+CELL/2, y:2*CELL+CELL/2}, // C5=2
+    '2-2':{x:2*CELL+CELL/2, y:2*CELL+CELL/2}, // C3=6
+    'S':  {x:0*CELL+CELL/2, y:0*CELL+CELL/2}, // A1=S
+  };
+
+  const allInputs={};
+  let slotElements=[];
+
+  function buildGrid(){
+    const tbody=document.getElementById('gridBody');
+    for(let r=0;r<5;r++){
+      const tr=document.createElement('tr');
+      for(let c=0;c<7;c++){
+        const td=document.createElement('td');
+        const key=`${c}-${r}`;
+        if(c===0&&r===0){td.className='start-cell';td.textContent='(S)';}
+        else{
+          const inp=document.createElement('input');
+          inp.type='text';inp.maxLength=1;inp.className='cell-input';
+          inp.addEventListener('input',function(){
+            this.classList.remove('correct','wrong');
+            document.getElementById('scoreMsg').textContent='';
+            document.getElementById('scoreMsg').className='score-msg';
+            updateEntryBox();
+          });
+          inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswers();});
+          allInputs[key]=inp;td.appendChild(inp);
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    buildEntrySlots();
+  }
+
+  function buildEntrySlots(){
+    const container=document.getElementById('entrySlots');
+    container.innerHTML='';slotElements=[];
+    for(const def of entrySlotDefs){
+      const slot=document.createElement('div');
+      slot.className='entry-slot'+(def.isReturn?' ret-slot':'');
+      slot.innerHTML=(def.isReturn?'<span class="ret-badge">↩</span>':'')+
+        '<span class="slot-val">—</span>'+
+        `<span class="entry-slot-key">${def.label}</span>`;
+      slotElements.push({el:slot,gridKey:def.gridKey,isReturn:def.isReturn});
+      container.appendChild(slot);
+    }
+  }
+
+  function updateEntryBox(){
+    for(const {el,gridKey} of slotElements){
+      const inp=allInputs[gridKey];
+      const val=inp?inp.value.trim():'';
+      const valEl=el.querySelector('.slot-val');
+      if(val!==''){
+        valEl.textContent=val;el.classList.add('filled');
+        el.classList.toggle('correct-slot',val===answers[gridKey]);
+      }else{
+        valEl.textContent='—';el.classList.remove('filled','correct-slot');
+      }
+    }
+  }
+
+  function checkAnswers(){
+    for(const inp of Object.values(allInputs))inp.classList.remove('correct','wrong');
+    let correct=0,total=Object.keys(answers).length;
+    for(const [key,expected] of Object.entries(answers)){
+      const inp=allInputs[key];if(!inp)continue;
+      const val=inp.value.trim();
+      if(val===expected){inp.classList.add('correct');correct++;}
+      else if(val!=='')inp.classList.add('wrong');
+    }
+    updateEntryBox();
+    const msg=document.getElementById('scoreMsg');
+    if(correct===total){msg.textContent=`✓ MÜKEMMEL! ${total}/${total} DOĞRU! Şimdi çiz!`;msg.className='score-msg success';}
+    else if(correct>0){msg.textContent=`${correct}/${total} DOĞRU — DEVAM ET!`;msg.className='score-msg partial';}
+    else{msg.textContent='HENÜZ DOĞRU YOK — TEKRAR DENEYELİM!';msg.className='score-msg fail';}
+  }
+
+  function resetGrid(){
+    for(const inp of Object.values(allInputs)){inp.value='';inp.classList.remove('correct','wrong');}
+    document.getElementById('scoreMsg').textContent='';
+    document.getElementById('scoreMsg').className='score-msg';
+    updateEntryBox();
+  }
+
+  let currentMode='input';
+  function setMode(mode){
+    currentMode=mode;
+    const canvas=document.getElementById('drawCanvas');
+    const colorBox=document.getElementById('colorBox');
+    const inputBtns=document.getElementById('inputBtns');
+    const drawBtns=document.getElementById('drawBtns');
+    const entryBox=document.getElementById('entryBox');
+    const hint=document.getElementById('hintMsg');
+    if(mode==='input'){
+      canvas.classList.remove('active');colorBox.classList.remove('visible');
+      inputBtns.style.display='flex';drawBtns.style.display='none';
+      document.getElementById('tabInput').classList.add('active');
+      document.getElementById('tabDraw').classList.remove('active');
+      hint.textContent='Hücreye tıkla ve sayıyı yaz.';
+      entryBox.style.display='block';
+      for(const inp of Object.values(allInputs))inp.style.pointerEvents='auto';
+    }else{
+      canvas.classList.add('active');colorBox.classList.add('visible');
+      inputBtns.style.display='none';drawBtns.style.display='flex';
+      document.getElementById('tabInput').classList.remove('active');
+      document.getElementById('tabDraw').classList.add('active');
+      hint.textContent='Sayıların üzerine tıklayıp sürükle — yaklaşınca otomatik yapışır.';
+      entryBox.style.display='none';
+      for(const inp of Object.values(allInputs))inp.style.pointerEvents='none';
+      redraw();
+    }
+  }
+
+  const canvas=document.getElementById('drawCanvas');
+  const ctx=canvas.getContext('2d');
+  let currentColor='#ffe600',strokes=[],drawing=false,currentStroke=null;
+
+  function selectColor(el){
+    document.querySelectorAll('.color-opt').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected');currentColor=el.dataset.color;
+  }
+  function getPos(e){
+    const r=canvas.getBoundingClientRect();
+    const sx=canvas.width/r.width,sy=canvas.height/r.height;
+    if(e.touches)return{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy};
+    return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};
+  }
+  function snapNearest(x,y){
+    let best=null,bestD=Infinity;
+    for(const pos of Object.values(nodePositions)){const d=Math.hypot(pos.x-x,pos.y-y);if(d<bestD){bestD=d;best=pos;}}
+    return bestD<SNAP?best:null;
+  }
+  canvas.addEventListener('mousedown', e=>{if(currentMode!=='draw')return;e.preventDefault();startDraw(e);});
+  canvas.addEventListener('mousemove', e=>{if(currentMode!=='draw')return;moveDraw(e);});
+  canvas.addEventListener('mouseup',   e=>{if(currentMode!=='draw')return;endDraw(e);});
+  canvas.addEventListener('mouseleave',e=>{if(currentMode!=='draw')return;endDraw(e);});
+  canvas.addEventListener('touchstart',e=>{if(currentMode!=='draw')return;e.preventDefault();startDraw(e);},{passive:false});
+  canvas.addEventListener('touchmove', e=>{if(currentMode!=='draw')return;e.preventDefault();moveDraw(e);},{passive:false});
+  canvas.addEventListener('touchend',  e=>{if(currentMode!=='draw')return;e.preventDefault();endDraw(e);},{passive:false});
+  function startDraw(e){drawing=true;const pos=getPos(e);const sn=snapNearest(pos.x,pos.y);currentStroke={color:currentColor,points:[{...(sn||pos)}]};}
+  function moveDraw(e){if(!drawing||!currentStroke)return;const pos=getPos(e);const sn=snapNearest(pos.x,pos.y);currentStroke.points.push(sn||pos);redraw();drawS(currentStroke,true);}
+  function endDraw(e){if(!drawing||!currentStroke)return;drawing=false;if(currentStroke.points.length>1)strokes.push(currentStroke);currentStroke=null;redraw();}
+  function drawS(s,live){
+    if(s.points.length<2)return;
+    ctx.beginPath();ctx.moveTo(s.points[0].x,s.points[0].y);
+    for(let i=1;i<s.points.length;i++)ctx.lineTo(s.points[i].x,s.points[i].y);
+    ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.shadowColor=s.color;ctx.shadowBlur=live?14:8;ctx.stroke();ctx.shadowBlur=0;
+  }
+  function redraw(){ctx.clearRect(0,0,canvas.width,canvas.height);strokes.forEach(s=>drawS(s,false));}
+  function undoLast(){strokes.pop();redraw();}
+  function resetCanvas(){strokes=[];redraw();}
+
+  buildGrid();
+</script>
+</body>
+</html>
